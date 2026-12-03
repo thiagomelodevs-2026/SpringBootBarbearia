@@ -9,13 +9,13 @@ Aplicação web para uma barbearia, desenvolvida com Java, Spring Boot, Thymelea
 
 ## Como executar no Windows
 
-Abra o PowerShell nesta pasta (`MyFirtsSpringBoot-main`) e execute:
+Abra o PowerShell na raiz do projeto e execute com o perfil local:
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Quando a aplicação iniciar, acesse <http://localhost:8080>. Para encerrar, pressione `Ctrl+C` no terminal.
+Quando a aplicação iniciar, acesse <http://localhost:8080>. O perfil local cria um banco H2 persistente em `data/barbearia.mv.db`. Para encerrar, pressione `Ctrl+C` no terminal.
 
 Para executar os testes:
 
@@ -67,9 +67,9 @@ Exemplo de corpo para `POST` e `PUT`:
 
 ## Banco de dados
 
-A aplicação usa PostgreSQL no Supabase. Copie `.env.exemple` para `.env` na raiz do projeto e preencha `DB_URL`, `DB_USER` e `DB_PASSWORD` com os valores de **Connect → Session pooler** no painel do Supabase. Use a URL JDBC (`jdbc:postgresql://...`) com `sslmode=require`; a aplicação importa esse arquivo ao iniciar. O `.env` é ignorado pelo Git e não deve ser compartilhado.
+Para usar PostgreSQL, copie `.env.exemple` para `.env` na raiz do projeto e preencha `DB_URL`, `DB_USER` e `DB_PASSWORD` com os valores de **Connect → Session pooler** do projeto Supabase. Use a URL JDBC (`jdbc:postgresql://...`) com `sslmode=require` e execute `.\mvnw.cmd spring-boot:run`. O `.env` é ignorado pelo Git. O pool do PostgreSQL fica limitado a três conexões.
 
-As tabelas são atualizadas automaticamente pelo JPA. O pool de conexões fica limitado a três conexões para respeitar os limites do plano Supabase.
+O Spring aplica `src/main/resources/db/schema.sql` ao iniciar e cria as tabelas ausentes. O esquema inclui `barbeiros`, `clientes`, `servicos`, `agendamentos` e `candidaturas`. Cada agendamento referencia um cliente, um barbeiro e um serviço. A API de barbeiros já usa o banco. Os demais formulários ainda precisam ser ligados às tabelas.
 
 
 ## Desenvolvedores
