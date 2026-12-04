@@ -2,47 +2,34 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Login Admin</title>
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
-    <link rel="stylesheet" th:href="@{/css/app.css}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login administrativo</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
-    <main>
-        <h1>Login administrativo</h1>
-    </main>
-    <body class="bg-dark-900">
-    <nav class="navbar navbar-dark bg-dark-blue">
-        <div class="container">
-            <a class="navbar-brand" th:href="@{/}">✂️ Barbearia</a>
-        </div>
-    </nav>
-    <main class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-md-6">
-                <div class="card card-glass border-0 shadow-lg">
-                    <div class="card-body p-4">
-                        <h2 class="h4 mb-3">Login Administrativo</h2>
-                        <div th:if="${erroLogin}" class="alert alert-danger" th:text="${erroLogin}"></div>
-                        <form th:action="@{/admin/login}" method="post">
-                            <div class="mb-3">
-                                <label for="username" class="form-label">Usuário</label>
-                                <input type="text" class="form-control" id="username" name="username" required />
-                            </div>
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Senha</label>
-                                <input type="password" class="form-control" id="password" name="password" required />
-                            </div>
-                            <button type="submit" class="btn btn-primary">Entrar</button>
-                            <div class="text-muted small mt-3">
-                                <p>Usuário padrão: <strong>admin</strong></p>
-                                <p>Senha padrão: <strong>admin</strong></p>
-                            </div>
-                        </form>
-                    </div>
+<body class="bg-dark-900">
+<nav th:replace="~{layout/fragments/header :: header}"></nav>
+<main class="container py-5">
+    <div class="card card-glass border-0 shadow-lg mx-auto" style="max-width: 520px">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-3">Login administrativo</h1>
+            <div th:if="${param.erro}" class="alert alert-danger">Usuário ou senha inválidos.</div>
+            <div th:if="${param.logout}" class="alert alert-success">Sessão encerrada.</div>
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" name="tipo" value="admin">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Usuário</label>
+                    <input class="form-control" id="username" name="username" autocomplete="username" required>
                 </div>
-            </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Senha</label>
+                    <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
         </div>
-    </main>
-    <footer th:replace="~{layout/fragments/footer :: footer}"></footer>
+    </div>
+</main>
+<footer th:replace="~{layout/fragments/footer :: footer}"></footer>
 </body>
 </html>

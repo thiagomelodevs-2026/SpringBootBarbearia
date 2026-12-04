@@ -32,11 +32,11 @@
             <div th:if="${agendamento != null}" class="mt-4">
                 <h3 class="h5">Detalhes do Agendamento</h3>
                 <p><strong>Código:</strong> <span th:text="${agendamento.codigo}"></span></p>
-                <p><strong>Barbeiro:</strong> <span th:text="${agendamento.barbeiro.nome}"></span></p>
-                <p><strong>Serviço:</strong> <span th:text="${agendamento.servico.nome}"></span></p>
-                <p><strong>Data e Horário:</strong> <span th:text="${#dates.format(agendamento.dataHora, 'dd/MM/yyyy HH:mm')}"></span></p>
+                <p><strong>Barbeiro:</strong> <span th:text="${agendamento.barbeiroNome}"></span></p>
+                <p><strong>Serviço:</strong> <span th:text="${agendamento.servicoNome}"></span></p>
+                <p><strong>Data e Horário:</strong> <span th:text="${#temporals.format(agendamento.dataHora, 'dd/MM/yyyy HH:mm')}"></span></p>
                 <p><strong>Status:</strong> <span th:text="${agendamento.status}"></span></p>
-                <div class="mt-3">
+                <div class="mt-3" th:if="${agendamento.status.name() == 'CONFIRMADO'}">
                     <a th:href="@{/cliente/cancelar(agendamentoId=${agendamento.id})}" class="btn btn-danger">Cancelar</a>
                     <a th:href="@{/cliente/remarcar(agendamentoId=${agendamento.id})}" class="btn btn-secondary">Remarcar</a>
                 </div>

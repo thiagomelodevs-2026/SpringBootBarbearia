@@ -3,84 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Painel de agenda</title>
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
-    <link rel="stylesheet" th:href="@{/css/app.css}" />
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Painel administrativo</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body class="bg-dark-900">
-
 <nav class="navbar navbar-dark bg-dark-blue">
     <div class="container">
-        <a class="navbar-brand" th:href="@{/}">✂️ Agenda Admin</a>
-    </div><div class="d-flex gap-2">
-        <a class="btn btn-outline-light" th:href="@{/admin/painel-agenda}">Painel</a>
-        <a class="btn btn-outline-light" th:href="@{/admin/logout}">Sair</a>
-        <a class="btn btn-outline-light btn-sm" th:href="@{/agendar}">Cliente</a>
+        <a class="navbar-brand" th:href="@{/admin/painel}">✂️ Agenda Admin</a>
+        <div class="d-flex gap-2 align-items-center">
+            <a class="btn btn-outline-light" th:href="@{/admin/painel-agenda}">Painel</a>
+            <form th:action="@{/admin/logout}" method="post">
+                <button class="btn btn-outline-light" type="submit">Sair</button>
+            </form>
+            <a class="btn btn-outline-light btn-sm" th:href="@{/agendar}">Cliente</a>
+        </div>
     </div>
-    </nav>
-
+</nav>
 <main class="container py-4">
-    <div class="card card-glass border-0 shadow-lg">
+    <div th:if="${mensagemAdmin}" class="alert alert-success" th:text="${mensagemAdmin}"></div>
+    <div th:if="${erroAdmin}" class="alert alert-danger" th:text="${erroAdmin}"></div>
+    <section class="card card-glass border-0 shadow-lg mb-4">
         <div class="card-body p-4">
-            <h2 class="h4 mb-3">Painel de Agenda</h2>
-            <p>Gerencie os agendamentos da barbearia. Barbeiros carregados do Supabase: <strong th:text="${#lists.size(barbeiros)}"></strong>.</p>
-            <!-- Aqui você pode adicionar a tabela ou lista de agendamentos -->
+            <h1 class="h4 mb-3">Agenda</h1>
             <form class="row g-3 mb-4" th:action="@{/admin/painel}" method="get">
                 <div class="col-md-4">
-                    <label class="form-label">Barbeiro</label>
-                    <select class="form-select" name="barbeiroId">
-                        <option value="" selected>Todos</option>
-                        <option th:each="b : ${barbeiros}" th:value="${b.id}" th:text="${b.nome}"></option>
+                    <label class="form-label" for="barbeiroId">Barbeiro</label>
+                    <select class="form-select" id="barbeiroId" name="barbeiroId">
+                        <option value="">Todos</option>
+                        <option th:each="b : ${barbeiros}" th:value="${b.id}" th:text="${b.nome}"
+                                th:selected="${barbeiroIdSelecionado == b.id}"></option>
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Período</label>
-                    <select class="form-select" name="periodo">
-                        <option value="" selected>Todos</option>
-                        <option value="DIA" selected>Dia</option>
-                        <option value="SEMANA">Semana</option>
-                        <option value="manha">Manhã</option>
-                        <option value="tarde">Tarde</option>
-                        <option value="noite">Noite</option>
+                    <label class="form-label" for="periodo">Período</label>
+                    <select class="form-select" id="periodo" name="periodo">
+                        <option value="" th:selected="${periodoSelecionado == null or periodoSelecionado == ''}">Todos</option>
+                        <option value="DIA" th:selected="${periodoSelecionado == 'DIA'}">Dia</option>
+                        <option value="SEMANA" th:selected="${periodoSelecionado == 'SEMANA'}">Semana</option>
+                        <option value="manha" th:selected="${periodoSelecionado == 'manha'}">Manhã</option>
+                        <option value="tarde" th:selected="${periodoSelecionado == 'tarde'}">Tarde</option>
+                        <option value="noite" th:selected="${periodoSelecionado == 'noite'}">Noite</option>
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Data</label>
-                    <input class="form-control" type="date" name="data" required />
-                    </div>
+                    <label class="form-label" for="data">Data de referência</label>
+                    <input class="form-control" id="data" type="date" name="data" th:value="${dataSelecionada}">
+                </div>
                 <div class="col-12">
                     <button class="btn btn-accent" type="submit">Filtrar</button>
+                    <a class="btn btn-outline-light" th:href="@{/admin/painel}">Limpar</a>
                 </div>
             </form>
             <div class="table-responsive">
                 <table class="table table-dark table-hover align-middle">
                     <thead>
-                        <tr>
-                            <th>Código</th>
-                            <th>Barbeiro</th>
-                            <th>Serviço</th>
-                            <th>Data e Horário</th>
-                            <th>Status</th>
-                            <th>Ações</th>
-                        </tr>
+                    <tr>
+                        <th>Código</th>
+                        <th>Cliente</th>
+                        <th>Barbeiro</th>
+                        <th>Serviço</th>
+                        <th>Data e horário</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="agendamento : ${agendamentos}">
-                            <td th:text="${agendamento.codigo}"></td>
-                            <td th:text="${agendamento.barbeiro.nome}"></td>
-                            <td th:text="${agendamento.servico.nome}"></td>
-                            <td th:text="${#dates.format(agendamento.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
-                            <td th:text="${agendamento.status}"></td>
-                            <td>
-                                <a th:href="@{/admin/editar-agendamento(agendamentoId=${agendamento.id})}" class="btn btn-sm btn-primary">Editar</a>
-                                <a th:href="@{/admin/cancelar-agendamento(agendamentoId=${agendamento.id})}" class="btn btn-sm btn-danger">Cancelar</a>
-                            </td>
-                        </tr>
+                    <tr th:each="agendamento : ${agendamentos}">
+                        <td th:text="${agendamento.codigo}"></td>
+                        <td th:text="|${agendamento.clienteNome} (${agendamento.clienteEmail})|"></td>
+                        <td th:text="${agendamento.barbeiroNome}"></td>
+                        <td th:text="${agendamento.servicoNome}"></td>
+                        <td th:text="${#temporals.format(agendamento.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${agendamento.status}"></td>
+                        <td class="text-nowrap">
+                            <span th:if="${agendamento.status.name() == 'CONFIRMADO'}">
+                                <a th:href="@{/admin/editar-agendamento(agendamentoId=${agendamento.id})}"
+                                   class="btn btn-sm btn-primary">Editar</a>
+                                <a th:href="@{/admin/cancelar-agendamento(agendamentoId=${agendamento.id})}"
+                                   class="btn btn-sm btn-danger">Cancelar</a>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(agendamentos)}">
+                        <td colspan="7">Nenhum agendamento encontrado para os filtros informados.</td>
+                    </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-    </div>
+    </section>
+
+    <section class="card card-glass border-0 shadow-lg mb-4">
+        <div class="card-body p-4">
+            <h2 class="h4">Serviços</h2>
+            <form class="row g-3 mb-3" th:action="@{/admin/servicos}" method="post">
+                <div class="col-md-4">
+                    <label class="form-label" for="servicoNome">Nome</label>
+                    <input class="form-control" id="servicoNome" name="nome" maxlength="100" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="servicoDescricao">Descrição</label>
+                    <input class="form-control" id="servicoDescricao" name="descricao" maxlength="500" required>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-accent" type="submit">Adicionar</button>
+                </div>
+            </form>
+            <ul class="mb-0">
+                <li th:each="servico : ${servicos}" th:text="|${servico.nome} — ${servico.descricao}|"></li>
+                <li th:if="${#lists.isEmpty(servicos)}">Nenhum serviço ativo cadastrado.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="card card-glass border-0 shadow-lg">
+        <div class="card-body p-4">
+            <h2 class="h4">Equipe</h2>
+            <p>Cadastro e edição usam a API protegida de barbeiros.</p>
+            <form class="row g-3 mb-3" data-barber-form>
+                <input type="hidden" name="id">
+                <div class="col-md-4">
+                    <label class="form-label" for="barbeiroNome">Nome</label>
+                    <input class="form-control" id="barbeiroNome" name="nome" maxlength="120" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="barbeiroFoto">Foto (URL)</label>
+                    <input class="form-control" id="barbeiroFoto" name="foto" maxlength="1000">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="barbeiroSenha">Senha inicial (opcional na edição)</label>
+                    <input class="form-control" id="barbeiroSenha" name="senha" type="password" minlength="8">
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-accent" type="submit">Salvar</button>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-outline-light btn-sm" type="button" data-barber-cancel-edit hidden>Cancelar edição</button>
+                    <span data-barber-message role="status" aria-live="polite"></span>
+                </div>
+            </form>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle">
+                    <thead><tr><th>Nome</th><th>Foto</th><th>Ações</th></tr></thead>
+                    <tbody data-barber-table>
+                    <tr><td colspan="3">Carregando equipe...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </main>
-
-
+<footer th:replace="~{layout/fragments/footer :: footer}"></footer>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
