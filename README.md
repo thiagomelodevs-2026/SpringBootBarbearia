@@ -9,13 +9,13 @@ Aplicação web para uma barbearia, desenvolvida com Java 21, Spring Boot, Thyme
 
 ## Como executar no Windows
 
-Abra o PowerShell nesta pasta (`MyFirtsSpringBoot-main`) e execute:
+Abra o PowerShell na raiz do projeto e execute com o perfil local:
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Quando a aplicação iniciar, acesse <http://localhost:8080>. Para encerrar, pressione `Ctrl+C` no terminal.
+Quando a aplicação iniciar, acesse <http://localhost:8080>. O perfil local cria um banco H2 persistente em `data/barbearia.mv.db`. Para encerrar, pressione `Ctrl+C` no terminal.
 
 Para executar os testes:
 
@@ -66,18 +66,13 @@ O `POST` exige senha inicial com pelo menos oito caracteres; no `PUT`, deixe `se
 
 ## Banco de dados
 
-A aplicação usa PostgreSQL, preparada para Supabase. Copie `.env.exemple` para `.env` na raiz do projeto e preencha os placeholders localmente. Para a conexão, use os valores de **Connect → Session pooler** do Supabase, uma URL JDBC (`jdbc:postgresql://...`) com `sslmode=require`, usuário e senha do banco. Para a conta administrativa configure também `ADMIN_USERNAME` e `ADMIN_PASSWORD_HASH` com um hash BCrypt da senha escolhida; não há credenciais administrativas padrão e a senha em texto puro não deve ser armazenada.
+- **Local:** o perfil `local` usa apenas o H2 em `data/barbearia.mv.db`; não precisa de Supabase nem lê o `.env`.
+- **PostgreSQL/Supabase:** copie `.env.exemple` para `.env` na raiz e preencha `DB_URL`, `DB_USER` e `DB_PASSWORD` com os valores de **Connect → Session pooler**. Use uma URL JDBC (`jdbc:postgresql://...`) com `sslmode=require` e execute `.\mvnw.cmd spring-boot:run` sem ativar o perfil local. O pool do PostgreSQL fica limitado a três conexões.
+- **Administração:** configure `ADMIN_USERNAME` e `ADMIN_PASSWORD_HASH` (com BCrypt) no `.env` para PostgreSQL, ou no ambiente do processo para o perfil local. Não há credenciais administrativas padrão. Não compartilhe o `.env`, que é ignorado pelo Git.
 
-O `.env` é ignorado pelo Git e não deve ser compartilhado. O arquivo versionado `.env.exemple` contém somente placeholders. As tabelas são atualizadas pelo JPA; o pool permanece limitado a três conexões. O catálogo inicia com os três serviços que já eram apresentados na página estática e pode receber novos serviços pelo painel.
+O Spring aplica `db/schema.sql` antes de o Hibernate validar as tabelas. No PostgreSQL também aplica `db/schema-postgresql.sql`, que ativa Row Level Security. O esquema inclui barbeiros, clientes, serviços, agendamentos, reservas de horário e candidaturas. Os três serviços do catálogo inicial continuam sendo cadastrados na primeira execução. Antes de usar um banco PostgreSQL existente, a equipe deve conferir seu esquema e os registros legados; a conexão real com Supabase não foi testada.
 
-O perfil de testes (`test`) usa um banco H2 em memória, isolado do `.env` e do PostgreSQL:
-
-```powershell
-.\mvnw.cmd test
-```
-
-Os testes cobrem cadastro/login, agendamento e conflito de horário, consulta e titularidade, cancelamento, candidaturas, CSRF, painel e proteção da API. A conexão real com Supabase ainda não foi validada; nenhuma validação deve ser considerada concluída até o banco estar disponível.
-
+O perfil de testes (`test`) aplica o mesmo esquema base em H2 em memória, sem conectar ao Supabase nem expor credenciais reais. Os testes cobrem cadastro/login, agendamentos, conflito de horários, consulta e titularidade, cancelamento, candidaturas e proteção do painel e da API.
 
 ## Desenvolvedores
 
