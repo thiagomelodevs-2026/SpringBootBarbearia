@@ -14,9 +14,10 @@
     <div class = "card card-glass border-0 shadow-lg mx-auto" style = "max-width: 500px;">
         <div class = "card-body p-4">
             <h2 class = "h4 mb-3">Cancelar Agendamento</h2>
-            <p>Tem certeza que deseja cancelar o agendamento?</p>
+            <p>Tem certeza que deseja cancelar o agendamento <strong th:text="${agendamento.codigo}"></strong>?</p>
+            <p th:text="|${agendamento.barbeiroNome} — ${#temporals.format(agendamento.dataHora, 'dd/MM/yyyy HH:mm')}|"></p>
             <form th:action="@{/cliente/cancelar}" method="post">
-                <input type="hidden" name="agendamentoId" th:value="${agendamentoId}" />
+                <input type="hidden" name="agendamentoId" th:value="${agendamento.id}" />
                 <div class = "d-flex justify-content-between">
                     <button type="submit" class = "btn btn-danger">Sim, cancelar</button>
                     <a th:href="@{/cliente/status}" class = "btn btn-secondary">Não, voltar</a>

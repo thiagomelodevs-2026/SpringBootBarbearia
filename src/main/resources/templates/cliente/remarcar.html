@@ -17,9 +17,9 @@
     <div class="card card-glass border-0 shadow-lg mx-auto" style="max-width: 500px;">
         <div class="card-body p-4">
             <h2 class="h4 mb-3">Remarcar Agendamento</h2>
-            <p>Selecione uma nova data e horário para o seu agendamento.</p>
+            <p th:text="|Selecione uma nova data e horário para ${agendamento.barbeiroNome} (${agendamento.codigo}).|"></p>
             <form th:action="@{/cliente/remarcar}" method="post">
-                <input type="hidden" name="agendamentoId" th:value="${agendamentoId}" />
+                <input type="hidden" name="agendamentoId" th:value="${agendamento.id}" />
                 <div class="mb-3">
                     <label for="novaDataHora" class="form-label">Nova Data e Horário</label>
                     <input type="datetime-local" class="form-control" id="novaDataHora" name="novaDataHora" required />

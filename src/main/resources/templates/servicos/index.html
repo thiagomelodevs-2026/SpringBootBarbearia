@@ -11,9 +11,18 @@
 <main class="container py-5">
     <h1 class="h3 mb-4">Nossos serviços</h1>
     <div class="row g-4">
-        <div class="col-md-4"><div class="card card-glass h-100"><div class="card-body"><h2 class="h5">Corte masculino</h2><p>Modelo personalizado e acabamento profissional.</p><a class="btn btn-accent" th:href="@{/agendar}">Agendar</a></div></div></div>
-        <div class="col-md-4"><div class="card card-glass h-100"><div class="card-body"><h2 class="h5">Barba</h2><p>Desenho, alinhamento e cuidados completos.</p><a class="btn btn-accent" th:href="@{/agendar}">Agendar</a></div></div></div>
-        <div class="col-md-4"><div class="card card-glass h-100"><div class="card-body"><h2 class="h5">Cabelo e barba</h2><p>Combinação completa para um visual renovado.</p><a class="btn btn-accent" th:href="@{/agendar}">Agendar</a></div></div></div>
+        <div class="col-md-4" th:each="servico : ${servicos}">
+            <div class="card card-glass h-100">
+                <div class="card-body">
+                    <h2 class="h5" th:text="${servico.nome}"></h2>
+                    <p th:text="${servico.descricao}"></p>
+                    <a class="btn btn-accent" th:href="@{/agendamento}">Agendar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(servicos)}">
+            <p class="text-light-emphasis">Nenhum serviço disponível no momento.</p>
+        </div>
     </div>
 </main>
 <footer th:replace="~{layout/fragments/footer :: footer}"></footer>

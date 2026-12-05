@@ -14,7 +14,8 @@
         <div class="card-body p-4">
             <h1 class="h3 mb-2">Cadastre-se</h1>
             <p class="text-light-emphasis mb-4">Preencha seus dados para criar seu cadastro.</p>
-            <form class="row g-3" data-auth-form>
+            <div th:if="${erroCadastro}" class="alert alert-danger" th:text="${erroCadastro}"></div>
+            <form class="row g-3" th:action="@{/cadastro}" method="post">
                 <div class="col-md-6">
                     <label class="form-label" for="cadastro-nome">Nome completo</label>
                     <input class="form-control" id="cadastro-nome" name="nome" type="text" autocomplete="name" required>
@@ -28,12 +29,11 @@
                     <input class="form-control" id="cadastro-telefone" name="telefone" type="tel" autocomplete="tel" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="cadastro-senha">Senha</label>
-                    <input class="form-control" id="cadastro-senha" name="senha" type="password" autocomplete="new-password" required>
+                    <label class="form-label" for="cadastro-senha">Senha (mínimo 8 caracteres)</label>
+                    <input class="form-control" id="cadastro-senha" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
                 </div>
                 <div class="col-12">
                     <button class="btn btn-accent" type="submit">Criar cadastro</button>
-                    <p class="small mt-3 mb-0" data-form-message role="status" aria-live="polite"></p>
                 </div>
             </form>
         </div>

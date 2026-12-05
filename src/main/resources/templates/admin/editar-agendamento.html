@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar agendamento</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="bg-dark-900">
+<nav th:replace="~{layout/fragments/header :: header}"></nav>
+<main class="container py-5">
+    <div class="card card-glass border-0 shadow-lg mx-auto" style="max-width: 720px">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3">Editar agendamento</h1>
+            <div th:if="${erroAdmin}" class="alert alert-danger" th:text="${erroAdmin}"></div>
+            <p th:text="|Código ${agendamento.codigo} — ${agendamento.clienteNome}|"></p>
+            <form th:action="@{/admin/editar-agendamento}" method="post" class="row g-3">
+                <input type="hidden" name="agendamentoId" th:value="${agendamento.id}">
+                <div class="col-md-6">
+                    <label class="form-label" for="barbeiroId">Barbeiro</label>
+                    <select class="form-select" id="barbeiroId" name="barbeiroId" required>
+                        <option th:each="barbeiro : ${barbeiros}" th:value="${barbeiro.id}"
+                                th:text="${barbeiro.nome}" th:selected="${barbeiro.id == agendamento.barbeiroId}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="servicoId">Serviço</label>
+                    <select class="form-select" id="servicoId" name="servicoId" required>
+                        <option th:each="servico : ${servicos}" th:value="${servico.id}"
+                                th:text="${servico.nome}" th:selected="${servico.id == agendamento.servicoId}"></option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="dataHorario">Data e horário</label>
+                    <input class="form-control" id="dataHorario" name="dataHorario" type="datetime-local"
+                           th:value="${#temporals.format(agendamento.dataHora, 'yyyy-MM-dd''T''HH:mm')}" required>
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-accent" type="submit">Salvar alterações</button>
+                    <a class="btn btn-outline-light" th:href="@{/admin/painel}">Voltar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Barbearia
 
-Aplicação web para uma barbearia, desenvolvida com Java, Spring Boot, Thymeleaf e Bootstrap. Inclui páginas para agendamento e administração, além de uma API REST para cadastro de barbeiros.
+Aplicação web para uma barbearia, desenvolvida com Java 21, Spring Boot, Thymeleaf e Bootstrap. Inclui cadastro e autenticação de clientes, agendamentos persistidos, consulta/cancelamento/remarcação, painel administrativo e API REST de barbeiros.
 
 ## Requisitos
 
@@ -29,6 +29,7 @@ Para executar os testes:
 | --- | --- |
 | `/` ou `/agendar` | Página inicial |
 | `/cadastro` | Cadastro de cliente |
+| `/cliente/login` | Login de cliente |
 | `/agendamento` | Formulário de agendamento |
 | `/servicos` | Serviços da barbearia |
 | `/equipe` | Equipe (barbeiros cadastrados) |
@@ -57,20 +58,21 @@ Exemplo de corpo para `POST` e `PUT`:
 {
   "nome": "João",
   "foto": "/images/joao.jpg",
-  "senhaHash": "<hash-da-senha>",
-  "tentativasLoginFalhas": 0,
-  "bloqueadoAte": null
+  "senha": "<senha-inicial>"
 }
 ```
 
-`bloqueadoAte` aceita uma data e hora no formato ISO 8601, por exemplo `"2026-10-20T21:30:00"`, ou `null`. A API não retorna o campo `senhaHash` nas respostas. Envie nesse campo somente um hash de senha, nunca uma senha em texto puro.
+O `POST` exige senha inicial com pelo menos oito caracteres; no `PUT`, deixe `senha` vazia para manter a senha atual. O backend armazena somente o hash BCrypt e as respostas nunca o incluem. A consulta pública retorna apenas identificador, nome e foto; mutações da API exigem sessão administrativa e CSRF.
 
 ## Banco de dados
 
-Para usar PostgreSQL, copie `.env.exemple` para `.env` na raiz do projeto e preencha `DB_URL`, `DB_USER` e `DB_PASSWORD` com os valores de **Connect → Session pooler** do projeto Supabase. Use a URL JDBC (`jdbc:postgresql://...`) com `sslmode=require` e execute `.\mvnw.cmd spring-boot:run`. O `.env` é ignorado pelo Git. O pool do PostgreSQL fica limitado a três conexões.
+- **Local:** o perfil `local` usa apenas o H2 em `data/barbearia.mv.db`; não precisa de Supabase nem lê o `.env`.
+- **PostgreSQL/Supabase:** copie `.env.exemple` para `.env` na raiz e preencha `DB_URL`, `DB_USER` e `DB_PASSWORD` com os valores de **Connect → Session pooler**. Use uma URL JDBC (`jdbc:postgresql://...`) com `sslmode=require` e execute `.\mvnw.cmd spring-boot:run` sem ativar o perfil local. O pool do PostgreSQL fica limitado a três conexões.
+- **Administração:** configure `ADMIN_USERNAME` e `ADMIN_PASSWORD_HASH` (com BCrypt) no `.env` para PostgreSQL, ou no ambiente do processo para o perfil local. Não há credenciais administrativas padrão. Não compartilhe o `.env`, que é ignorado pelo Git.
 
-O Spring aplica `src/main/resources/db/schema.sql` ao iniciar e cria as tabelas ausentes. O esquema inclui `barbeiros`, `clientes`, `servicos`, `agendamentos` e `candidaturas`. Cada agendamento referencia um cliente, um barbeiro e um serviço. A API de barbeiros já usa o banco. Os demais formulários ainda precisam ser ligados às tabelas.
+O Spring aplica `db/schema.sql` antes de o Hibernate validar as tabelas. No PostgreSQL também aplica `db/schema-postgresql.sql`, que ativa Row Level Security. O esquema inclui barbeiros, clientes, serviços, agendamentos, reservas de horário e candidaturas. Os três serviços do catálogo inicial continuam sendo cadastrados na primeira execução. Antes de usar um banco PostgreSQL existente, a equipe deve conferir seu esquema e os registros legados; a conexão real com Supabase não foi testada.
 
+O perfil de testes (`test`) aplica o mesmo esquema base em H2 em memória, sem conectar ao Supabase nem expor credenciais reais. Os testes cobrem cadastro/login, agendamentos, conflito de horários, consulta e titularidade, cancelamento, candidaturas e proteção do painel e da API.
 
 ## Desenvolvedores
 
