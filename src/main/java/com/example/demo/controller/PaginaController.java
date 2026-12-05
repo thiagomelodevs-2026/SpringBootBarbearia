@@ -10,6 +10,7 @@ import com.example.demo.service.AgendamentoService;
 import com.example.demo.service.BarbeiroService;
 import com.example.demo.service.ClienteService;
 import com.example.demo.service.ServicoService;
+import com.example.demo.service.VagaService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
@@ -27,13 +28,16 @@ public class PaginaController {
     private final ServicoService servicoService;
     private final AgendamentoService agendamentoService;
     private final ClienteService clienteService;
+    private final VagaService vagaService;
 
     public PaginaController(BarbeiroService barbeiroService, ServicoService servicoService,
-                            AgendamentoService agendamentoService, ClienteService clienteService) {
+                            AgendamentoService agendamentoService, ClienteService clienteService,
+                            VagaService vagaService) {
         this.barbeiroService = barbeiroService;
         this.servicoService = servicoService;
         this.agendamentoService = agendamentoService;
         this.clienteService = clienteService;
+        this.vagaService = vagaService;
     }
 
     @GetMapping({"/", "/agendar"})
@@ -107,7 +111,8 @@ public class PaginaController {
     }
 
     @GetMapping("/trabalhe-conosco")
-    public String trabalheConosco() {
+    public String trabalheConosco(Model model) {
+        model.addAttribute("vagas", vagaService.listar(1, 50, "titulo,asc", null).getContent());
         return "vagas/index";
     }
 

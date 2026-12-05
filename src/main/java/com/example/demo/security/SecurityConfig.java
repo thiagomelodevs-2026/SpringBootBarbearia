@@ -36,6 +36,8 @@ public class SecurityConfig {
                                 "/servicos", "/equipe", "/trabalhe-conosco",
                                 "/css/**", "/js/**", "/images/**", "/webjars/**", "/error")
                         .permitAll()
+                        .requestMatchers("/empresas/**", "/vagas/**", "/pessoas/**", "/candidaturas/**")
+                        .permitAll()
                         .requestMatchers(HttpMethod.POST, "/cadastro", "/candidaturas").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/barbeiros", "/api/barbeiros/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
@@ -50,6 +52,8 @@ public class SecurityConfig {
                         .successHandler(successHandler)
                         .failureHandler(failureHandler)
                         .permitAll())
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        "/empresas/**", "/vagas/**", "/pessoas/**", "/candidaturas/**"))
                 .logout(logout -> logout
                         .logoutUrl("/admin/logout")
                         .logoutSuccessUrl("/admin/login?logout")

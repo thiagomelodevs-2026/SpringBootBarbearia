@@ -1,0 +1,219 @@
+@baseUrl = http://localhost:8080
+
+### 1. Empresa padrão criada automaticamente no banco vazio (200)
+GET {{baseUrl}}/empresas/slug/barbearia
+
+> {%
+  client.test("empresa padrao criada", function () {
+    client.assert(response.status === 200, "Esperado HTTP 200");
+  });
+  client.global.set("barbeariaId", response.body.id);
+%}
+
+### 2. Cadastrar outra empresa (201)
+POST {{baseUrl}}/empresas
+Content-Type: application/json
+
+{
+  "nome": "Barbearia Unidade de Teste",
+  "slug": "barbearia-unidade-teste",
+  "descricao": "Empresa usada na sequência de validação."
+}
+
+> {%
+  client.test("empresa criada", function () {
+    client.assert(response.status === 201, "Esperado HTTP 201");
+  });
+  client.global.set("empresaTesteId", response.body.id);
+%}
+
+### 3. Listar empresas (200)
+GET {{baseUrl}}/empresas
+
+### 4. Consultar empresa (200)
+GET {{baseUrl}}/empresas/{{empresaTesteId}}
+
+### 5. Atualizar empresa (200)
+PUT {{baseUrl}}/empresas/{{empresaTesteId}}
+Content-Type: application/json
+
+{
+  "nome": "Barbearia Unidade de Teste Atualizada",
+  "slug": "barbearia-unidade-teste",
+  "descricao": "Empresa atualizada pela sequência de requisições."
+}
+
+### 6. Cadastrar vaga vinculada à empresa (201)
+POST {{baseUrl}}/vagas
+Content-Type: application/json
+
+{
+  "titulo": "Barbeiro",
+  "descricao": "Atendimento, cortes e cuidados com barba.",
+  "area": "Barbearia",
+  "senioridade": "JUNIOR",
+  "local": "São Paulo - SP",
+  "aceitaIniciante": true,
+  "empresaId": {{empresaTesteId}},
+  "tecnologias": ["Corte", "Barba"]
+}
+
+> {%
+  client.test("vaga criada", function () {
+    client.assert(response.status === 201, "Esperado HTTP 201");
+  });
+  client.global.set("vagaId", response.body.id);
+%}
+
+### 7. Listar vagas paginadas (200)
+GET {{baseUrl}}/vagas?page=1&size=3&sort=titulo,asc
+
+### 7a. Ordenação inválida é rejeitada como erro de requisição, sem 500 (400)
+GET {{baseUrl}}/vagas?sort=campo-inexistente
+
+### 8. Buscar vagas no banco (200)
+GET {{baseUrl}}/vagas/busca?q=barbeiro&page=1&size=5
+
+### 9. Consultar estatísticas agregadas no banco (200)
+GET {{baseUrl}}/vagas/estatisticas
+
+### 10. Consultar vaga (200)
+GET {{baseUrl}}/vagas/{{vagaId}}
+
+### 11. Atualizar vaga (200)
+PUT {{baseUrl}}/vagas/{{vagaId}}
+Content-Type: application/json
+
+{
+  "titulo": "Barbeiro Profissional",
+  "descricao": "Atendimento, cortes e cuidados com barba.",
+  "area": "Barbearia",
+  "senioridade": "PLENO",
+  "local": "São Paulo - SP",
+  "aceitaIniciante": true,
+  "empresaId": {{empresaTesteId}},
+  "tecnologias": ["Corte", "Barba", "Atendimento"]
+}
+
+### 12. Cadastrar pessoa (201)
+POST {{baseUrl}}/pessoas
+Content-Type: application/json
+
+{
+  "nome": "Pessoa Candidata de Teste",
+  "email": "candidata-teste@example.com",
+  "telefone": "11999990000",
+  "resumo": "Experiência em atendimento e serviços de barbearia."
+}
+
+> {%
+  client.test("pessoa criada", function () {
+    client.assert(response.status === 201, "Esperado HTTP 201");
+  });
+  client.global.set("pessoaId", response.body.id);
+%}
+
+### 13. Listar pessoas (200)
+GET {{baseUrl}}/pessoas
+
+### 14. Consultar pessoa (200)
+GET {{baseUrl}}/pessoas/{{pessoaId}}
+
+### 15. Atualizar pessoa (200)
+PUT {{baseUrl}}/pessoas/{{pessoaId}}
+Content-Type: application/json
+
+{
+  "nome": "Pessoa Candidata Atualizada",
+  "email": "candidata-teste@example.com",
+  "telefone": "11999990001",
+  "resumo": "Experiência atualizada em atendimento e barbearia."
+}
+
+### 16. Cadastrar candidatura (201)
+POST {{baseUrl}}/candidaturas
+Content-Type: application/json
+
+{
+  "pessoaId": {{pessoaId}},
+  "vagaId": {{vagaId}},
+  "mensagem": "Tenho interesse nesta oportunidade.",
+  "status": "RECEBIDA"
+}
+
+> {%
+  client.test("candidatura criada", function () {
+    client.assert(response.status === 201, "Esperado HTTP 201");
+  });
+  client.global.set("candidaturaId", response.body.id);
+%}
+
+### 17. Listar candidaturas (200)
+GET {{baseUrl}}/candidaturas
+
+### 18. Consultar candidatura (200)
+GET {{baseUrl}}/candidaturas/{{candidaturaId}}
+
+### 19. Atualizar candidatura (200)
+PUT {{baseUrl}}/candidaturas/{{candidaturaId}}
+Content-Type: application/json
+
+{
+  "pessoaId": {{pessoaId}},
+  "vagaId": {{vagaId}},
+  "mensagem": "Candidatura revisada.",
+  "status": "EM_ANALISE"
+}
+
+### 20. Cadastrar lote atômico de candidaturas (201)
+POST {{baseUrl}}/candidaturas/lote
+Content-Type: application/json
+
+[
+  {
+    "nome": "Segunda Pessoa Candidata",
+    "email": "segunda-candidata@example.com",
+    "telefone": "11988887777",
+    "resumo": "Experiência com atendimento ao público.",
+    "vagaId": {{vagaId}},
+    "mensagem": "Tenho interesse na vaga."
+  }
+]
+
+> {%
+  client.test("lote criado", function () {
+    client.assert(response.status === 201, "Esperado HTTP 201");
+  });
+  client.global.set("candidaturaLoteId", response.body[0].id);
+  client.global.set("pessoaLoteId", response.body[0].pessoaId);
+%}
+
+### 21. Confirmar que lote inválido é rejeitado sem erro 500 (400)
+POST {{baseUrl}}/candidaturas/lote
+Content-Type: application/json
+
+[]
+
+> {%
+  client.test("lote vazio rejeitado como requisicao invalida", function () {
+    client.assert(response.status === 400, "Esperado HTTP 400");
+  });
+%}
+
+### 22. Excluir candidaturas antes dos registros relacionados (204)
+DELETE {{baseUrl}}/candidaturas/{{candidaturaId}}
+
+### 23. Excluir candidatura criada pelo lote (204)
+DELETE {{baseUrl}}/candidaturas/{{candidaturaLoteId}}
+
+### 24. Excluir pessoas após remover as candidaturas (204)
+DELETE {{baseUrl}}/pessoas/{{pessoaId}}
+
+### 25. Excluir pessoa criada pelo lote (204)
+DELETE {{baseUrl}}/pessoas/{{pessoaLoteId}}
+
+### 26. Excluir vaga após remover as candidaturas (204)
+DELETE {{baseUrl}}/vagas/{{vagaId}}
+
+### 27. Excluir empresa de teste após remover a vaga (204)
+DELETE {{baseUrl}}/empresas/{{empresaTesteId}}

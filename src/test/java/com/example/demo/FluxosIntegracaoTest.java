@@ -25,13 +25,18 @@ import com.example.demo.entity.Agendamento;
 import com.example.demo.entity.AgendamentoStatus;
 import com.example.demo.entity.Barbeiro;
 import com.example.demo.entity.Cliente;
+import com.example.demo.entity.Empresa;
 import com.example.demo.entity.Servico;
+import com.example.demo.entity.Vaga;
 import com.example.demo.repository.AgendamentoRepository;
 import com.example.demo.repository.BarbeiroRepository;
 import com.example.demo.repository.CandidaturaRepository;
 import com.example.demo.repository.ClienteRepository;
+import com.example.demo.repository.EmpresaRepository;
 import com.example.demo.repository.HorarioReservadoRepository;
+import com.example.demo.repository.PessoaRepository;
 import com.example.demo.repository.ServicoRepository;
+import com.example.demo.repository.VagaRepository;
 import com.example.demo.service.AgendamentoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -79,6 +84,15 @@ class FluxosIntegracaoTest {
     private CandidaturaRepository candidaturaRepository;
 
     @Autowired
+    private EmpresaRepository empresaRepository;
+
+    @Autowired
+    private VagaRepository vagaRepository;
+
+    @Autowired
+    private PessoaRepository pessoaRepository;
+
+    @Autowired
     private AgendamentoService agendamentoService;
 
     @Autowired
@@ -86,6 +100,7 @@ class FluxosIntegracaoTest {
 
     private Long barbeiroId;
     private Long servicoId;
+    private Long vagaId;
 
     @DynamicPropertySource
     static void adminProperties(DynamicPropertyRegistry registry) {
@@ -98,6 +113,8 @@ class FluxosIntegracaoTest {
         horarioReservadoRepository.deleteAll();
         agendamentoRepository.deleteAll();
         candidaturaRepository.deleteAll();
+        pessoaRepository.deleteAll();
+        vagaRepository.deleteAll();
         clienteRepository.deleteAll();
         servicoRepository.deleteAll();
         barbeiroRepository.deleteAll();
@@ -107,6 +124,10 @@ class FluxosIntegracaoTest {
         barbeiroId = barbeiroRepository.saveAndFlush(barbeiro).getId();
         servicoId = servicoRepository.saveAndFlush(
                 new Servico("Corte de teste", "Serviço de teste")).getId();
+        Empresa empresa = empresaRepository.findBySlugIgnoreCase("barbearia").orElseThrow();
+        vagaId = vagaRepository.saveAndFlush(new Vaga(
+                "Vaga de teste " + System.nanoTime(), "Vaga para testes de integração.",
+                "Barbearia", "JUNIOR", "São Paulo", true, empresa, java.util.List.of())).getId();
     }
 
     @Test
@@ -302,6 +323,9 @@ class FluxosIntegracaoTest {
 
         mockMvc.perform(post("/candidaturas").with(csrf())
                         .param("nome", "Candidato").param("email", "candidato@example.test")
+                        .param("telefone", "11999990000")
+                        .param("resumo", "Experiência em atendimento.")
+                        .param("vagaId", vagaId.toString())
                         .param("mensagem", "Tenho interesse na vaga."))
                 .andExpect(status().is3xxRedirection());
         assertEquals(1, candidaturaRepository.count());
@@ -311,6 +335,39 @@ class FluxosIntegracaoTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attributeExists("erroCandidatura"));
         assertEquals(1, candidaturaRepository.count());
+    }
+
+    @Test
+    void loteDeCandidaturasInvalidoNaoGravaNenhumaPessoaNemCandidatura() throws Exception {
+        long pessoasAntes = pessoaRepository.count();
+        String lote = """
+                [
+                  {
+                    "nome": "Candidata válida",
+                    "email": "lote-valido@example.test",
+                    "telefone": "11999990000",
+                    "resumo": "Experiência em atendimento.",
+                    "vagaId": %d,
+                    "mensagem": "Tenho interesse."
+                  },
+                  {
+                    "nome": "",
+                    "email": "lote-invalido@example.test",
+                    "telefone": "11888887777",
+                    "resumo": "Dados inválidos.",
+                    "vagaId": %d,
+                    "mensagem": "Tenho interesse."
+                  }
+                ]
+                """.formatted(vagaId, vagaId);
+
+        mockMvc.perform(post("/candidaturas/lote")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(lote))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(pessoasAntes, pessoaRepository.count());
+        assertEquals(0, candidaturaRepository.count());
     }
 
     @Test
